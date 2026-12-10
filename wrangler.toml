@@ -1,0 +1,32 @@
+name = "chasseur-immo"
+main = "src/worker/index.ts"
+compatibility_date = "2026-11-01"
+compatibility_flags = ["nodejs_compat"]
+
+[assets]
+directory = "./app/dist"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+run_worker_first = ["/api/*"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "chasseur-immo"
+database_id = "REMPLACE_PAR_L_ID_DE_LA_BASE"
+migrations_dir = "migrations"
+
+[triggers]
+crons = ["*/10 * * * *"]  # réveille le moteur GitHub toutes les 10 minutes
+
+[vars]
+# Version gratuite : le moteur de recherche tourne dans GitHub Actions (dépôt public).
+# Mettre ENGINE = "worker" seulement avec l'offre Cloudflare payante (le moteur tourne alors ici).
+ENGINE = "github"
+GITHUB_REPO = "Nerzh-Avel/chasseur-immo"
+GITHUB_WORKFLOW = "moteur.yml"
+GITHUB_REF = "main"
+PLAN = "Cloudflare Workers (gratuit) + GitHub Actions (gratuit)"
+CRON_MINUTES = "10"
+
+[observability]
+enabled = true

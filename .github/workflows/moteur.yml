@@ -1,0 +1,43 @@
+# Moteur de recherche Chasseur Immo — version gratuite.
+# Lancé toutes les 10 minutes par le serveur Cloudflare (et par sécurité toutes les 30 min par GitHub lui-même).
+name: moteur
+
+on:
+  workflow_dispatch:
+    inputs:
+      raison:
+        description: "Origine du lancement"
+        required: false
+        default: "manuel"
+  schedule:
+    - cron: "7,37 * * * *"
+
+# Un seul passage à la fois ; un passage demandé pendant un autre attend son tour.
+concurrency:
+  group: moteur
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  passage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Recherche, analyse et notifications
+        run: npx tsx scripts/moteur-github.ts
+        env:
+          RAISON: ${{ github.event.inputs.raison || 'planification GitHub' }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          D1_DATABASE_ID: ${{ secrets.D1_DATABASE_ID }}
+          APP_URL: ${{ secrets.APP_URL }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
