@@ -51,3 +51,35 @@ describe("notation et compatibilité", () => {
     expect(a.category).toBe(expected);
   });
 });
+
+describe("nouveaux critères : surface maximale, terrain maximal, mitoyenneté", () => {
+  const s = defaultSettings();
+  it("budget relevé à 320 000 € : une maison à 315 000 € est compatible", () => {
+    expect(s.budgetMax).toBe(320000);
+    expect(analyzeProperty({ ...base, price: 315000 }, s).compatible).toBe(true);
+  });
+  it("au-delà de 160 m² habitables, le bien est exclu ; 160 m² pile passe", () => {
+    const a = analyzeProperty({ ...base, surface: 175 }, s);
+    expect(a.compatible).toBe(false);
+    expect(a.criteria.find((c) => c.key === "surface")?.detail).toMatch(/dépasse/);
+    expect(analyzeProperty({ ...base, surface: 160 }, s).compatible).toBe(true);
+  });
+  it("au-delà de 1 500 m² de terrain, le bien est exclu ; terrain inconnu = à vérifier", () => {
+    expect(analyzeProperty({ ...base, land: 1800 }, s).compatible).toBe(false);
+    expect(analyzeProperty({ ...base, land: 1500 }, s).compatible).toBe(true);
+    const u = analyzeProperty({ ...base, land: undefined }, s);
+    expect(u.criteria.find((c) => c.key === "terrain")?.status).toBe("inconnu");
+  });
+  it("une maison mitoyenne, même d'un seul côté, est exclue", () => {
+    expect(analyzeProperty({ ...base, text: base.text + " Maison mitoyenne par le garage." }, s).compatible).toBe(false);
+    expect(analyzeProperty({ ...base, text: base.text + " Pavillon jumelé." }, s).compatible).toBe(false);
+  });
+  it("« non mitoyenne », « sans mitoyenneté » ou « mur mitoyen » n'excluent pas le bien", () => {
+    for (const extra of [" Maison individuelle non mitoyenne.", " Aucune mitoyenneté.", " Terrain clos par un mur mitoyen."])
+      expect(analyzeProperty({ ...base, text: base.text + extra }, s).compatible, extra).toBe(true);
+  });
+  it("les limites peuvent être désactivées (0 = sans limite)", () => {
+    const s2 = { ...s, maxSurface: 0, maxLand: 0, excludeSemiDetached: false };
+    expect(analyzeProperty({ ...base, surface: 200, land: 3000 }, s2).compatible).toBe(true);
+  });
+});

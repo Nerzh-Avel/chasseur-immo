@@ -23,7 +23,7 @@ function fakeRemote() {
 const house = (over: Partial<RawAd> = {}): RawAd => ({
   source: "bienici", sourceId: "M1", url: "https://example.invalid/M1", title: "Maison test miroir",
   description: "Maison de test : 4 chambres, garage double, jardin de 900 m², l'entrée « c'est ici ? » ; bon état.",
-  price: 320000, priceIncludesFees: true, surface: 125, land: 1200, bedrooms: 4, floors: 1, dpe: "C",
+  price: 340000, priceIncludesFees: true, surface: 125, land: 1200, bedrooms: 4, floors: 1, dpe: "C",
   city: "Romagnat", postalCode: "63540", insee: "63307", geoPrecision: "commune", photos: ["https://example.invalid/p.jpg"], propertyType: "house", ...over,
 });
 const result = (ads: RawAd[]): SourceTaskResult => ({ source: "bienici", task: "all", ok: true, ads, warnings: [], httpCalls: 1, durationMs: 1, covered: ["63307"] });
@@ -52,7 +52,7 @@ describe("moteur miroir (version gratuite GitHub Actions)", () => {
     let props = remoteDb.raw.prepare("SELECT * FROM properties").all() as any[];
     expect(props).toHaveLength(1);
     expect(props[0].compatible).toBe(0);
-    expect(props[0].first_price).toBe(320000);
+    expect(props[0].first_price).toBe(340000);
     expect(JSON.parse(props[0].data).description ?? JSON.parse(props[0].data).descriptions[0].text).toContain("« c'est ici ? »");
     const ev1 = remoteDb.raw.prepare("SELECT id, type FROM events ORDER BY id").all() as any[];
     expect(ev1.map((e) => e.type)).toEqual(["new", "new"]);
@@ -71,7 +71,7 @@ describe("moteur miroir (version gratuite GitHub Actions)", () => {
 
     // La carte assemblée par la base (ce que lit l'application) est un JSON valide et complet.
     const card = JSON.parse((remoteDb.raw.prepare(`SELECT ${CARD_SQL} AS j FROM properties p`).get() as any).j);
-    expect(card).toMatchObject({ price: 295000, firstPrice: 320000, favorite: true, hasNotes: true, compatible: true, city: "Romagnat" });
+    expect(card).toMatchObject({ price: 295000, firstPrice: 340000, favorite: true, hasNotes: true, compatible: true, city: "Romagnat" });
   });
 
   it("un passage sans changement n'écrit presque rien (quota d'écritures gratuit)", async () => {

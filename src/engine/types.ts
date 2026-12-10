@@ -141,11 +141,17 @@ export interface Commune {
 export interface Settings {
   budgetMax: number;
   minSurface: number;
+  /** Surface habitable maximale (0 = sans limite). */
+  maxSurface: number;
+  /** Surface de terrain maximale (0 = sans limite). */
+  maxLand: number;
   minGarden: number;
   minBedrooms: number;
   requireGarage: boolean;
   requireGarden: boolean;
   excludeViager: boolean;
+  /** Exclure toute maison mitoyenne, même d'un seul côté. */
+  excludeSemiDetached: boolean;
   excludeFullRenovation: boolean;
   excludeNewBuildProjects: boolean;
   excludeAuctions: boolean;

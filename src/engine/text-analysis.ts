@@ -143,9 +143,20 @@ export function analyzeText(raw: string): TextFindings {
     out.buildProject = { value: true, evidence: snippet(t, m.index, m[0].length) };
 
   // --- Mitoyenneté ----------------------------------------------------------
-  if ((m = find(t, /\b(mitoyenne des deux cotes|mitoyenne de chaque cote|maison de ville mitoyenne|maison mitoyenne\b(?! (?:d'un|par un|sur un) )|maison en bande)/)))
+  const notNegated = (re: RegExp): RegExpExecArray | null => {
+    re.lastIndex = 0;
+    let r: RegExpExecArray | null;
+    while ((r = re.exec(t))) {
+      const before = t.slice(Math.max(0, r.index - 25), r.index);
+      if (/\b(non|pas|aucune?|sans|ni)\b[^.,;]{0,12}$/.test(before)) continue; // « non mitoyenne », « sans mitoyenneté »
+      if (/\b(murs?|clotures?|haies?|limites?)\s*$/.test(before)) continue; // « mur mitoyen » : limite de propriété, pas la maison
+      return r;
+    }
+    return null;
+  };
+  if ((m = notNegated(/\b(mitoyenne des deux cotes|mitoyenne de chaque cote|maison de ville mitoyenne|maison mitoyenne\b(?! (?:d'un|par un|sur un) )|maison en bande)/g)))
     out.semiDetached = { value: "deux_cotes", evidence: snippet(t, m.index, m[0].length) };
-  else if ((m = find(t, /\b(mitoyenne (?:d'un|par un|sur un) (?:seul )?cote|mitoyenne par le garage|jumelee|semi[- ]mitoyenne|mitoyenne)/)))
+  else if ((m = notNegated(/\b(mitoyenn?e?s? (?:d'un|par un|sur un) (?:seul )?cote|mitoyenn?e? par (?:le|un) garage|jumelee?s?|semi[- ]mitoyenn?e?|mitoyennete|mitoyenn?e?s?)(?![a-z])/g)))
     out.semiDetached = { value: "un_cote", evidence: snippet(t, m.index, m[0].length) };
 
   // --- État général ---------------------------------------------------------

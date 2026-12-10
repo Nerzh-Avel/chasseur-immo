@@ -47,13 +47,16 @@ export const SOURCE_LABELS: Record<SourceId, string> = {
 
 export function defaultSettings(): Settings {
   return {
-    budgetMax: 300000,
+    budgetMax: 320000,
     minSurface: 100,
+    maxSurface: 160,
+    maxLand: 1500,
     minGarden: 600,
     minBedrooms: 3,
     requireGarage: true,
     requireGarden: true,
     excludeViager: true,
+    excludeSemiDetached: true,
     excludeFullRenovation: true,
     excludeNewBuildProjects: true,
     excludeAuctions: false,

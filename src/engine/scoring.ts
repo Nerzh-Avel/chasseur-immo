@@ -2,7 +2,7 @@ import type { AiAnalysis, Analysis, Category, Commune, CriterionResult, Fact, Ra
 import { analyzeText, CONDITION_LABEL, type Condition, normalize } from "./text-analysis";
 import { activeCommunes, slugify } from "./settings";
 
-export const ANALYSIS_VERSION = 6;
+export const ANALYSIS_VERSION = 7;
 
 /** Données fusionnées d'un bien (toutes plateformes confondues). */
 export interface PropertyInput {
@@ -147,6 +147,8 @@ export function analyzeProperty(p: PropertyInput, settings: Settings, ai?: AiAna
   else if (tf.buildProject.value || (settings.excludeNewBuildProjects && p.isNewBuild && /construire|sur mesure|ccmi|terrain \+/i.test(normalize(p.text).slice(0, 800))))
     criteria.push({ key: "type", label: "Maison individuelle", status: "ko", detail: `Projet de construction (maison à construire), pas une maison existante${tf.buildProject.evidence ? ` : « ${tf.buildProject.evidence} »` : ""}.` });
   else if (tf.semiDetached.value === "deux_cotes") criteria.push({ key: "type", label: "Maison individuelle", status: "ko", detail: `Maison mitoyenne : « ${tf.semiDetached.evidence} ».` });
+  else if (tf.semiDetached.value === "un_cote" && settings.excludeSemiDetached)
+    criteria.push({ key: "type", label: "Maison individuelle", status: "ko", detail: `Maison mitoyenne (au moins d'un côté) : « ${tf.semiDetached.evidence} ».` });
   else if (tf.semiDetached.value === "un_cote") {
     criteria.push({ key: "type", label: "Maison individuelle", status: "inconnu", detail: `Mitoyenneté partielle signalée : « ${tf.semiDetached.evidence} ».` });
     toVerify.push("Mitoyenneté : vérifier si la maison est réellement individuelle.");
@@ -189,8 +191,12 @@ export function analyzeProperty(p: PropertyInput, settings: Settings, ai?: AiAna
   }
 
   // 4. Surface
-  if (!p.surface) { criteria.push({ key: "surface", label: `Surface ≥ ${settings.minSurface} m²`, status: "inconnu", detail: "Surface non communiquée." }); toVerify.push("Surface habitable."); }
-  else criteria.push({ key: "surface", label: `Surface ≥ ${settings.minSurface} m²`, status: p.surface >= settings.minSurface ? "ok" : "ko", detail: `${fmt(p.surface)} m² habitables.` });
+  const surfLabel = settings.maxSurface > 0 ? `Surface ${settings.minSurface} à ${settings.maxSurface} m²` : `Surface ≥ ${settings.minSurface} m²`;
+  if (!p.surface) { criteria.push({ key: "surface", label: surfLabel, status: "inconnu", detail: "Surface non communiquée." }); toVerify.push("Surface habitable."); }
+  else {
+    const tooBig = settings.maxSurface > 0 && p.surface > settings.maxSurface;
+    criteria.push({ key: "surface", label: surfLabel, status: p.surface >= settings.minSurface && !tooBig ? "ok" : "ko", detail: `${fmt(p.surface)} m² habitables${tooBig ? ` : dépasse le maximum de ${settings.maxSurface} m²` : ""}.` });
+  }
 
   // 5. Chambres
   if (bedrooms.value == null) { criteria.push({ key: "chambres", label: `${settings.minBedrooms} chambres minimum`, status: "inconnu", detail: "Nombre de chambres non communiqué." }); toVerify.push("Nombre réel de chambres."); }
@@ -225,6 +231,15 @@ export function analyzeProperty(p: PropertyInput, settings: Settings, ai?: AiAna
       criteria.push({ key: "jardin", label: lbl, status: "inconnu", detail: `Jardin estimé à ≈ ${fmt(garden.value)} m² (terrain ${fmt(landVal ?? 0)} m²) : limite.` });
       toVerify.push("Surface réelle du jardin : l'estimation est proche ou sous le minimum.");
     }
+  }
+
+  // 7 bis. Terrain maximum
+  if (settings.maxLand > 0) {
+    const lbl = `Terrain ≤ ${fmt(settings.maxLand)} m²`;
+    if (land.value == null) {
+      criteria.push({ key: "terrain", label: lbl, status: "inconnu", detail: "Surface du terrain non communiquée." });
+      toVerify.push("Surface totale du terrain.");
+    } else criteria.push({ key: "terrain", label: lbl, status: land.value <= settings.maxLand ? "ok" : "ko", detail: `Terrain de ${fmt(land.value)} m²${land.value > settings.maxLand ? ` : dépasse le maximum de ${fmt(settings.maxLand)} m²` : ""}.` });
   }
 
   // 8. Viager

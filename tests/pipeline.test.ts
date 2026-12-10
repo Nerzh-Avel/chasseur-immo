@@ -9,7 +9,7 @@ import type { RawAd, SourceTaskResult } from "../src/engine/types";
 const house = (over: Partial<RawAd> = {}): RawAd => ({
   source: "bienici", sourceId: "T1", url: "https://example.invalid/annonce/T1", title: "Maison test",
   description: "Maison de test : 4 chambres, garage double, jardin de 900 m², bon état.",
-  price: 320000, priceIncludesFees: true, surface: 125, land: 1200, bedrooms: 4, floors: 1, dpe: "C",
+  price: 340000, priceIncludesFees: true, surface: 125, land: 1200, bedrooms: 4, floors: 1, dpe: "C",
   city: "Romagnat", postalCode: "63540", insee: "63307", geoPrecision: "commune", photos: [], propertyType: "house", ...over,
 });
 const result = (ads: RawAd[], over: Partial<SourceTaskResult> = {}): SourceTaskResult => ({ source: "bienici", task: "all", ok: true, ads, warnings: [], httpCalls: 1, durationMs: 1, covered: ["63307"], ...over });
@@ -30,7 +30,7 @@ describe("cycle de vie d'une annonce", () => {
     const s = await loadSettings(db);
     await ingestResult(ctx(), s, result([house()]));
     let [p] = await prop();
-    expect(p.compatible).toBe(0); // 320 000 € > budget
+    expect(p.compatible).toBe(0); // 340 000 € > budget
     expect((await events()).map((e) => e.type)).toEqual(["new"]);
 
     await ingestResult(ctx(), s, result([house({ price: 295000 })]));

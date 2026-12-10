@@ -120,13 +120,16 @@ export function Settings() {
         <div class="filters" style={{ marginTop: 14 }}>
           <Num label="Budget maximum" path="budgetMax" step={5000} suffix="€, frais inclus" />
           <Num label="Surface habitable min." path="minSurface" suffix="m²" />
+          <Num label="Surface habitable max." path="maxSurface" step={5} suffix="m², 0 = sans limite" />
           <Num label="Jardin minimum" path="minGarden" step={50} suffix="m²" />
+          <Num label="Terrain maximum" path="maxLand" step={50} suffix="m², 0 = sans limite" />
           <Num label="Chambres minimum" path="minBedrooms" />
           <Num label="Prix de référence" path="referencePricePerM2" step={50} suffix="€/m²" />
         </div>
         <h3 style={{ marginTop: 10 }}>Critères obligatoires</h3>
         <Toggle label="Garage obligatoire" path="requireGarage" />
         <Toggle label="Jardin minimum obligatoire" path="requireGarden" />
+        <Toggle label="Exclure les maisons mitoyennes" hint="Même mitoyennes d'un seul côté ou par le garage." path="excludeSemiDetached" />
         <Toggle label="Exclure les viagers" path="excludeViager" />
         <Toggle label="Exclure rénovation intégrale et ruines" hint="Les travaux restent acceptés si la maison est habitable." path="excludeFullRenovation" />
         <Toggle label="Exclure les projets de construction" hint="Offres « terrain + maison à construire »." path="excludeNewBuildProjects" />

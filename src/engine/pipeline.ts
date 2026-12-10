@@ -30,8 +30,8 @@ export function hashString(s: string): string {
 }
 
 export function settingsHash(s: Settings): string {
-  const { budgetMax, minSurface, minGarden, minBedrooms, requireGarage, requireGarden, excludeViager, excludeFullRenovation, excludeNewBuildProjects, excludeAuctions, secondaryZoneEnabled, communes, weights, referencePricePerM2 } = s;
-  return hashString(JSON.stringify({ budgetMax, minSurface, minGarden, minBedrooms, requireGarage, requireGarden, excludeViager, excludeFullRenovation, excludeNewBuildProjects, excludeAuctions, secondaryZoneEnabled, communes: communes.map((c) => [c.insee, c.enabled, c.zone, c.locationScore, c.maxLat]), weights, referencePricePerM2 }));
+  const { budgetMax, minSurface, maxSurface, maxLand, excludeSemiDetached, minGarden, minBedrooms, requireGarage, requireGarden, excludeViager, excludeFullRenovation, excludeNewBuildProjects, excludeAuctions, secondaryZoneEnabled, communes, weights, referencePricePerM2 } = s;
+  return hashString(JSON.stringify({ budgetMax, minSurface, maxSurface, maxLand, excludeSemiDetached, minGarden, minBedrooms, requireGarage, requireGarden, excludeViager, excludeFullRenovation, excludeNewBuildProjects, excludeAuctions, secondaryZoneEnabled, communes: communes.map((c) => [c.insee, c.enabled, c.zone, c.locationScore, c.maxLat]), weights, referencePricePerM2 }));
 }
 
 export const SCRAPED_SOURCES: Exclude<SourceId, "email">[] = ["bienici", "notaires", "figaro", "paruvendu"];

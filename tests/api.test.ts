@@ -70,7 +70,7 @@ describe("API", () => {
     const { cookie } = await login();
     const gh = fakeGithub();
     const g = await (await call("/api/settings", { cookie })).json() as any;
-    expect(g.settings.budgetMax).toBe(300000);
+    expect(g.settings.budgetMax).toBe(320000);
     g.settings.budgetMax = 310000;
     const p = await call("/api/settings", { method: "PUT", cookie, body: JSON.stringify(g.settings) });
     expect(p.status).toBe(200);
