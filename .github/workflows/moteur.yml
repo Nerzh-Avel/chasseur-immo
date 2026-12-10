@@ -36,8 +36,8 @@ jobs:
         env:
           RAISON: ${{ github.event.inputs.raison || 'planification GitHub' }}
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
-          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
-          D1_DATABASE_ID: ${{ secrets.D1_DATABASE_ID }}
-          APP_URL: ${{ secrets.APP_URL }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID || 'd93777a38edee1885dc25b7da4c28ed0' }}
+          D1_DATABASE_ID: ${{ secrets.D1_DATABASE_ID || 'b6504385-c430-43dd-834c-f83e7de3ec18' }}
+          APP_URL: ${{ secrets.APP_URL || 'https://chasseur-immo.nerzh-avel.workers.dev' }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
