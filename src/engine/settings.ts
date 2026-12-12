@@ -51,6 +51,7 @@ export function defaultSettings(): Settings {
     minSurface: 100,
     maxSurface: 160,
     maxLand: 1500,
+    maxDpe: "",
     minGarden: 600,
     minBedrooms: 3,
     requireGarage: true,

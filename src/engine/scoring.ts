@@ -2,7 +2,7 @@ import type { AiAnalysis, Analysis, Category, Commune, CriterionResult, Fact, Ra
 import { analyzeText, CONDITION_LABEL, type Condition, normalize } from "./text-analysis";
 import { activeCommunes, slugify } from "./settings";
 
-export const ANALYSIS_VERSION = 7;
+export const ANALYSIS_VERSION = 8;
 
 /** Données fusionnées d'un bien (toutes plateformes confondues). */
 export interface PropertyInput {
@@ -240,6 +240,16 @@ export function analyzeProperty(p: PropertyInput, settings: Settings, ai?: AiAna
       criteria.push({ key: "terrain", label: lbl, status: "inconnu", detail: "Surface du terrain non communiquée." });
       toVerify.push("Surface totale du terrain.");
     } else criteria.push({ key: "terrain", label: lbl, status: land.value <= settings.maxLand ? "ok" : "ko", detail: `Terrain de ${fmt(land.value)} m²${land.value > settings.maxLand ? ` : dépasse le maximum de ${fmt(settings.maxLand)} m²` : ""}.` });
+  }
+
+  // 7 ter. DPE
+  if (settings.maxDpe) {
+    const lbl = `DPE ${settings.maxDpe === "A" ? "A" : `A à ${settings.maxDpe}`}`;
+    if (!dpe.value) criteria.push({ key: "dpe", label: lbl, status: "inconnu", detail: "DPE non communiqué." });
+    else {
+      const ok = dpe.value <= settings.maxDpe;
+      criteria.push({ key: "dpe", label: lbl, status: ok ? "ok" : "ko", detail: `DPE ${dpe.value}${dpe.source && dpe.source !== "DPE annoncé" ? ` (${dpe.source})` : ""}${ok ? "" : ` : moins bon que ${settings.maxDpe}`}.` });
+    }
   }
 
   // 8. Viager

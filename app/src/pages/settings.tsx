@@ -123,6 +123,12 @@ export function Settings() {
           <Num label="Surface habitable max." path="maxSurface" step={5} suffix="m², 0 = sans limite" />
           <Num label="Jardin minimum" path="minGarden" step={50} suffix="m²" />
           <Num label="Terrain maximum" path="maxLand" step={50} suffix="m², 0 = sans limite" />
+          <label class="field"><span>DPE minimum exigé</span>
+            <select value={s.maxDpe ?? ""} onChange={(e) => set("maxDpe", (e.target as HTMLSelectElement).value)}>
+              <option value="">Tous les DPE acceptés</option>
+              {["A", "B", "C", "D", "E", "F"].map((l) => <option key={l} value={l}>{l === "A" ? "A uniquement" : `A à ${l} (exclut ${"ABCDEFG".slice("ABCDEFG".indexOf(l) + 1).split("").join(", ")})`}</option>)}
+            </select>
+          </label>
           <Num label="Chambres minimum" path="minBedrooms" />
           <Num label="Prix de référence" path="referencePricePerM2" step={50} suffix="€/m²" />
         </div>

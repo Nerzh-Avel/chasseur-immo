@@ -173,6 +173,7 @@ function validateSettings(s: Settings): string | null {
   if (!(s.minSurface >= 0 && s.minSurface < 1000)) return "Surface invalide";
   if (!(s.maxSurface >= 0 && s.maxSurface < 10000)) return "Surface maximale invalide";
   if (s.maxSurface > 0 && s.maxSurface < s.minSurface) return "La surface maximale doit être supérieure à la surface minimale";
+  if (!/^[A-G]?$/.test(s.maxDpe ?? "")) return "Classe DPE invalide";
   if (!(s.maxLand >= 0 && s.maxLand < 1_000_000)) return "Terrain maximal invalide";
   if (!(s.minGarden >= 0 && s.minGarden < 100000)) return "Jardin invalide";
   if (!(s.minBedrooms >= 0 && s.minBedrooms < 20)) return "Nombre de chambres invalide";

@@ -43,6 +43,7 @@ export function Catalog() {
   const [commune, setCommune] = useState("");
   const [maxPrice, setMaxPrice] = useState("");
   const [minScore, setMinScore] = useState(0);
+  const [dpeMax, setDpeMax] = useState("");
   const [q, setQ] = useState("");
   const setV = (v: typeof view) => { setView(v); localStorage.setItem("ci_view", v); };
 
@@ -57,9 +58,10 @@ export function Catalog() {
       .filter((x) => !commune || x.city === commune)
       .filter((x) => !maxPrice || (x.price ?? 0) <= Number(maxPrice))
       .filter((x) => x.score >= minScore)
+      .filter((x) => !dpeMax || (dpeMax === "?" ? !x.dpe : !!x.dpe && x.dpe <= dpeMax))
       .filter((x) => !needle || `${x.city} ${x.title ?? ""} ${x.summary}`.toLowerCase().includes(needle))
       .sort(SORTS[sort].fn);
-  }, [all, cat, commune, maxPrice, minScore, sort, q]);
+  }, [all, cat, commune, maxPrice, minScore, dpeMax, sort, q]);
 
   return (
     <div>
@@ -91,13 +93,18 @@ export function Catalog() {
         </select>
         <select value={maxPrice} onChange={(e) => setMaxPrice((e.target as HTMLSelectElement).value)}>
           <option value="">Prix max : tous</option>
-          {[200000, 225000, 250000, 275000, 300000].map((v) => <option key={v} value={v}>≤ {v.toLocaleString("fr-FR")} €</option>)}
+          {[200000, 225000, 250000, 275000, 300000, 320000].map((v) => <option key={v} value={v}>≤ {v.toLocaleString("fr-FR")} €</option>)}
         </select>
         <select value={String(minScore)} onChange={(e) => setMinScore(Number((e.target as HTMLSelectElement).value))}>
           <option value="0">Note : toutes</option>
           <option value="60">≥ 60 (à étudier)</option>
           <option value="75">≥ 75 (très intéressante)</option>
           <option value="90">≥ 90 (exceptionnelle)</option>
+        </select>
+        <select value={dpeMax} onChange={(e) => setDpeMax((e.target as HTMLSelectElement).value)}>
+          <option value="">DPE : tous</option>
+          {["A", "B", "C", "D", "E", "F"].map((l) => <option key={l} value={l}>{l === "A" ? "DPE A" : `DPE A à ${l}`}</option>)}
+          <option value="?">DPE non communiqué</option>
         </select>
         <select value={sort} onChange={(e) => setSort((e.target as HTMLSelectElement).value)}>
           {Object.entries(SORTS).map(([k, v]) => <option key={k} value={k}>Tri : {v.label}</option>)}

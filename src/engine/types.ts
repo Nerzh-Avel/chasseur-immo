@@ -145,6 +145,8 @@ export interface Settings {
   maxSurface: number;
   /** Surface de terrain maximale (0 = sans limite). */
   maxLand: number;
+  /** Pire classe DPE acceptée ("" = toutes). */
+  maxDpe: string;
   minGarden: number;
   minBedrooms: number;
   requireGarage: boolean;
