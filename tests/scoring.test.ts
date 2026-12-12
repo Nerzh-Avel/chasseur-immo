@@ -86,9 +86,10 @@ describe("nouveaux critères : surface maximale, terrain maximal, mitoyenneté",
 
 describe("critère DPE", () => {
   const s = defaultSettings();
-  it("par défaut, tous les DPE sont acceptés", () => {
-    expect(s.maxDpe).toBe("");
-    expect(analyzeProperty({ ...base, dpe: "G" }, s).compatible).toBe(true);
+  it("par défaut, DPE de A à D ; sans seuil, tous les DPE sont acceptés", () => {
+    expect(s.maxDpe).toBe("D");
+    expect(analyzeProperty({ ...base, dpe: "G" }, s).compatible).toBe(false);
+    expect(analyzeProperty({ ...base, dpe: "G" }, { ...s, maxDpe: "" }).compatible).toBe(true);
   });
   it("avec « A à D », un DPE E est exclu, un DPE D passe, un DPE inconnu est à vérifier", () => {
     const s2 = { ...s, maxDpe: "D" };
